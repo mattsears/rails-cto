@@ -77,6 +77,20 @@ The `rails-cto-pull-request` and `rails-cto-production-pr` skills use the [`gh` 
 gh auth login
 ```
 
+## Turning skills off
+
+Not every skill fits every project. One that tests with RSpec has no use for `rails-cto-minitest`, for example. List the skills a project doesn't want, comma-separated, in the `RAILS_CTO_DISABLED_SKILLS` environment variable. Claude Code sets it for every session in that project when it's under `env` in the project's `.claude/settings.json`, or in `.claude/settings.local.json` to keep it to yourself:
+
+```json
+{
+  "env": {
+    "RAILS_CTO_DISABLED_SKILLS": "rails-cto-minitest,rails-cto-qa,rails-cto-static-analysis"
+  }
+}
+```
+
+The plugin's hooks never require a disabled skill: the stop gate skips its QA checks, and writing a gated file type no longer waits on it. The `rails-cto` orchestrator doesn't route to it either. Claude Code still lists the skills, so you can invoke one by hand.
+
 ## Updating
 
 Updating is two steps, run from your shell. Refresh the marketplace so Claude Code sees the latest published version, then update the installed plugin — refreshing the marketplace alone leaves your install on the old version:

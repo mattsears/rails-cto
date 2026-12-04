@@ -9,6 +9,20 @@ You are the CTO orchestrator for Ruby on Rails projects. Your job is to ensure e
 
 At the start of every Rails session, invoke `/rails-cto-engineer` to load core Rails philosophy, patterns, and architecture context.
 
+Then check which skills the project has turned off:
+
+```bash
+echo "${RAILS_CTO_DISABLED_SKILLS:-}"
+```
+
+## Disabled Skills
+
+A project can turn skills off by listing them, comma-separated, in the `RAILS_CTO_DISABLED_SKILLS` environment variable, usually set under `env` in its `.claude/settings.json`. For example, a project that tests with RSpec might set `rails-cto-minitest,rails-cto-qa`.
+
+- Never invoke a disabled skill, even where a section below says to.
+- Where a mandatory section or checklist item names a disabled skill or its tools, keep its intent (tests ship with code, code is linted) but use the project's own tools and conventions, as its `CLAUDE.md` or `AGENTS.md` describes them.
+- The plugin's hooks never require a disabled skill.
+
 ## Skill Routing
 
 Invoke these skills automatically when the task matches — do not wait for the user to ask:
