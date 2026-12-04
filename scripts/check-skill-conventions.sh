@@ -14,6 +14,9 @@
 #   */app/components/*     → /rails-cto-view-component
 set -euo pipefail
 
+# shellcheck source-path=SCRIPTDIR source=disabled-skills.sh
+source "$(dirname "${BASH_SOURCE[0]}")/disabled-skills.sh"
+
 input=$(cat)
 
 # Extract file_path from tool input JSON
@@ -42,6 +45,7 @@ fi
 # Collect missing skills
 missing=()
 for skill in "${required_skills[@]}"; do
+  skill_disabled "$skill" && continue
   marker="/tmp/claude-${skill}-loaded-${PPID}"
   [[ -f "$marker" ]] || missing+=("/$skill")
 done

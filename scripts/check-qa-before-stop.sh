@@ -6,6 +6,9 @@
 # Uses the same PPID-based session marker pattern as the other hooks.
 set -euo pipefail
 
+# shellcheck source-path=SCRIPTDIR source=disabled-skills.sh
+source "$(dirname "${BASH_SOURCE[0]}")/disabled-skills.sh"
+
 # Check if any code files were modified in the working tree
 pattern='\.(rb|js|erb|css)$'
 changes=$(git diff --name-only --diff-filter=ACMR HEAD 2>/dev/null | grep -E "$pattern" || true)
@@ -21,7 +24,7 @@ fi
 missing=()
 
 qa_marker="/tmp/claude-rails-cto-qa-loaded-${PPID}"
-[[ -f "$qa_marker" ]] || missing+=("/rails-cto-qa")
+skill_disabled rails-cto-qa || [[ -f "$qa_marker" ]] || missing+=("/rails-cto-qa")
 
 # Security scan is required when .rb or .erb files were changed
 security_pattern='\.(rb|erb)$'
@@ -31,7 +34,7 @@ sec_untracked=$(echo "$untracked" | grep -E "$security_pattern" || true)
 
 if [[ -n "$sec_changes" || -n "$sec_unstaged" || -n "$sec_untracked" ]]; then
   security_marker="/tmp/claude-rails-cto-security-loaded-${PPID}"
-  [[ -f "$security_marker" ]] || missing+=("/rails-cto-security")
+  skill_disabled rails-cto-security || [[ -f "$security_marker" ]] || missing+=("/rails-cto-security")
 fi
 
 # Static analysis is required when .rb files were changed
@@ -42,7 +45,7 @@ sa_untracked=$(echo "$untracked" | grep -E "$sa_pattern" || true)
 
 if [[ -n "$sa_changes" || -n "$sa_unstaged" || -n "$sa_untracked" ]]; then
   sa_marker="/tmp/claude-rails-cto-static-analysis-loaded-${PPID}"
-  [[ -f "$sa_marker" ]] || missing+=("/rails-cto-static-analysis")
+  skill_disabled rails-cto-static-analysis || [[ -f "$sa_marker" ]] || missing+=("/rails-cto-static-analysis")
 fi
 
 # All required skills loaded
